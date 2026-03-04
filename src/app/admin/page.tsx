@@ -79,7 +79,6 @@ export default function AdminPage() {
   useEffect(() => {
     loadData();
 
-    // Listen for changes from other tabs or same-tab like button
     const handleUpdate = () => loadData();
     window.addEventListener('storage', handleUpdate);
     window.addEventListener('pluginsUpdated', handleUpdate);

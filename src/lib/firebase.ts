@@ -11,7 +11,7 @@ const firebaseConfig = {
   appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
 };
 
-// Robust check for Firebase config validity
+// Robust check for Firebase config validity to prevent build errors
 const isConfigValid = 
   typeof window !== 'undefined' && 
   !!firebaseConfig.apiKey && 
@@ -28,7 +28,7 @@ if (isConfigValid) {
     auth = getAuth(app);
     db = getFirestore(app);
   } catch (error) {
-    // Silent fail during build, will surface on client if keys are actually missing
+    // Silent fail during build, error will surface on client only if necessary
   }
 }
 

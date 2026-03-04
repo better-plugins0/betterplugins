@@ -54,7 +54,7 @@ export function PluginListItem({ plugin }: PluginListItemProps) {
           </div>
         </div>
         
-        <p className="mt-3 text-base text-foreground/80 leading-relaxed line-clamp-2 max-w-2xl">
+        <p className="mt-3 text-base text-foreground/80 leading-relaxed line-clamp-2 max-w-2xl mb-4">
           {plugin.description}
         </p>
         
