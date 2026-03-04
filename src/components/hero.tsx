@@ -31,9 +31,9 @@ export function Hero() {
             <p className="text-xl font-bold text-primary tracking-widest animate-pulse">
               A PREMIUM PLUGINS WEBSITE
             </p>
-            <p className="text-lg leading-8 text-muted-foreground text-balance max-w-2xl mx-auto">
-              Discover, download, and enhance your Minecraft server with the best high-quality plugins for Paper, Spigot, and Bukkit. 
-              Built for performance, stability, and modern gameplay. Join thousands of server owners who trust BetterPlugins for their community's growth.
+            <p className="text-sm leading-6 text-muted-foreground text-balance max-w-lg mx-auto">
+              The definitive hub for high-performance Paper, Spigot, and Bukkit plugins. 
+              Optimized for stability, performance, and modern gameplay.
             </p>
           </div>
           
