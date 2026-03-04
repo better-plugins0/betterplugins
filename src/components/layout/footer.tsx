@@ -1,8 +1,17 @@
+'use client';
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { Logo } from "@/components/icons/logo";
 import { Github, Youtube, MessageSquare } from "lucide-react";
 
 export function Footer() {
+  const [year, setYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer className="border-t border-border/40 bg-background/80 backdrop-blur-sm">
       <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -45,7 +54,7 @@ export function Footer() {
         </div>
         <div className="flex flex-col items-center justify-between border-t border-border/40 py-6 md:flex-row">
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} BetterPlugins Hub. All rights reserved.
+            &copy; {year || '...'} BetterPlugins Hub. All rights reserved.
           </p>
           <div className="mt-4 flex items-center gap-4 md:mt-0">
             <a href="https://discord.gg/F55ErnrPB9" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary"><MessageSquare className="h-5 w-5" /></a>
