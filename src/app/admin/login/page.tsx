@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { ShieldCheck, LogIn } from 'lucide-react';
+import { ShieldCheck, LogIn, AlertCircle } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -16,6 +16,7 @@ export default function AdminLoginPage() {
   const { auth } = useAuth();
   const { user, isUserLoading } = useUser();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isUserLoading && user) {
@@ -25,15 +26,12 @@ export default function AdminLoginPage() {
 
   const handleGoogleLogin = async () => {
     if (!auth) {
-      toast({
-        variant: "destructive",
-        title: "Configuration Error",
-        description: "Firebase Auth is not initialized.",
-      });
+      setAuthError("Authentication service is unavailable. Please check your Firebase configuration.");
       return;
     }
 
     setIsLoggingIn(true);
+    setAuthError(null);
     const provider = new GoogleAuthProvider();
     
     try {
@@ -44,10 +42,20 @@ export default function AdminLoginPage() {
       });
     } catch (error: any) {
       console.error("Login Error:", error);
+      
+      let message = error.message || "An unexpected error occurred.";
+      
+      if (error.code === 'auth/unauthorized-domain') {
+        message = "This domain is not authorized in your Firebase Console. Please add your current URL to 'Authorized domains' in the Authentication settings.";
+      } else if (error.code === 'auth/popup-blocked') {
+        message = "Sign-in popup was blocked by your browser. Please allow popups for this site.";
+      }
+      
+      setAuthError(message);
       toast({
         variant: "destructive",
         title: "Authentication Failed",
-        description: error.message || "Failed to sign in with Google.",
+        description: message,
       });
     } finally {
       setIsLoggingIn(false);
@@ -80,7 +88,17 @@ export default function AdminLoginPage() {
             Authentication required for marketplace management.
           </CardDescription>
         </CardHeader>
-        <CardContent className="relative">
+        <CardContent className="relative space-y-6">
+          {authError && (
+            <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Auth Error</AlertTitle>
+              <AlertDescription className="text-xs">
+                {authError}
+              </AlertDescription>
+            </Alert>
+          )}
+
           <div className="grid gap-6">
             <Button 
               type="button" 
