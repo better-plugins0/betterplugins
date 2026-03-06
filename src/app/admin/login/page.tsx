@@ -12,7 +12,7 @@ import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { auth } = useAuth(); // Standardized auth hook
+  const { auth } = useAuth();
   const { user, isUserLoading } = useUser();
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
@@ -23,7 +23,14 @@ export default function AdminLoginPage() {
   }, [user, isUserLoading, router]);
 
   const handleGoogleLogin = async () => {
-    if (!auth) return;
+    if (!auth) {
+      toast({
+        variant: "destructive",
+        title: "Configuration Error",
+        description: "Firebase Auth is not initialized. Please check your config.",
+      });
+      return;
+    }
 
     setIsLoggingIn(true);
     const provider = new GoogleAuthProvider();
