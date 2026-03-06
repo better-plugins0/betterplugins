@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { ShieldCheck, LogIn, AlertCircle } from 'lucide-react';
+import { ShieldCheck, LogIn, AlertCircle, Info } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -46,9 +46,11 @@ export default function AdminLoginPage() {
       let message = error.message || "An unexpected error occurred.";
       
       if (error.code === 'auth/unauthorized-domain') {
-        message = "This domain is not authorized in your Firebase Console. Please add your current URL to 'Authorized domains' in the Authentication settings.";
+        message = "This domain is not authorized in your Firebase Console. Please add your current URL to 'Authorized domains' in Authentication settings.";
       } else if (error.code === 'auth/popup-blocked') {
         message = "Sign-in popup was blocked by your browser. Please allow popups for this site.";
+      } else if (error.code === 'auth/operation-not-allowed') {
+        message = "Google Sign-In is not enabled. Please enable it in the Firebase Console under Authentication > Sign-in method.";
       }
       
       setAuthError(message);
@@ -67,7 +69,7 @@ export default function AdminLoginPage() {
       <div className="flex min-h-screen items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-          <div className="text-primary font-bold animate-pulse">Verifying Security Token...</div>
+          <div className="text-primary font-bold animate-pulse uppercase tracking-widest text-xs">Securing Connection...</div>
         </div>
       </div>
     );
@@ -85,18 +87,25 @@ export default function AdminLoginPage() {
             Better <span className="text-primary">Admin</span> Hub
           </CardTitle>
           <CardDescription className="text-muted-foreground font-medium">
-            Authentication required for marketplace management.
+            Authorization required for system management.
           </CardDescription>
         </CardHeader>
         <CardContent className="relative space-y-6">
           {authError && (
             <Alert variant="destructive" className="bg-destructive/10 border-destructive/20 text-destructive-foreground">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Auth Error</AlertTitle>
-              <AlertDescription className="text-xs">
+              <AlertTitle>Configuration Required</AlertTitle>
+              <AlertDescription className="text-xs leading-relaxed">
                 {authError}
               </AlertDescription>
             </Alert>
+          )}
+
+          {!authError && (
+            <div className="bg-primary/5 border border-primary/10 rounded-lg p-3 flex gap-3 text-[10px] text-primary/80 leading-relaxed italic">
+              <Info className="h-4 w-4 shrink-0" />
+              <span>Ensure your project's "Authorized Domains" includes this preview URL in the Firebase Console.</span>
+            </div>
           )}
 
           <div className="grid gap-6">
@@ -133,7 +142,7 @@ export default function AdminLoginPage() {
               )}
             </Button>
             <p className="text-center text-[10px] text-muted-foreground uppercase tracking-[0.2em] font-black opacity-50">
-              Access Restricted • Authorized Personnel Only
+              Access Restricted • Management Only
             </p>
           </div>
         </CardContent>
