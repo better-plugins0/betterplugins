@@ -1,9 +1,9 @@
 export const firebaseConfig = {
-  "projectId": "better-plugins",
-  "appId": "REPLACE_WITH_YOUR_APP_ID",
-  "apiKey": "REPLACE_WITH_YOUR_API_KEY",
-  "authDomain": "better-plugins.firebaseapp.com",
-  "measurementId": "REPLACE_WITH_YOUR_MEASUREMENT_ID",
-  "messagingSenderId": "REPLACE_WITH_YOUR_SENDER_ID",
-  "storageBucket": "better-plugins.firebasestorage.app"
+  apiKey: "AIzaSyDNCUXLJDHd2SXQpzDjT8pgjjl9xr8ZniM",
+  authDomain: "better-plugins.firebaseapp.com",
+  projectId: "better-plugins",
+  storageBucket: "better-plugins.firebasestorage.app",
+  messagingSenderId: "392318525811",
+  appId: "1:392318525811:web:0a736e6a23c36842756506",
+  measurementId: "G-H285YPSL3T"
 };
