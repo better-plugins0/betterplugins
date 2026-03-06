@@ -6,42 +6,34 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { ShieldCheck } from 'lucide-react';
-import { auth, googleProvider } from '@/lib/firebase';
-import { signInWithPopup, onAuthStateChanged } from 'firebase/auth';
+import { useAuth, useUser } from '@/firebase';
+import { signInWithPopup, GoogleAuthProvider } from 'firebase/auth';
 
 export default function AdminLoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+  const { auth } = useAuth(); // Standardized auth hook
+  const { user, isUserLoading } = useUser();
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   useEffect(() => {
-    if (!auth) return;
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      if (user) {
-        router.push('/admin');
-      }
-    });
-    return () => unsubscribe();
-  }, [router]);
+    if (!isUserLoading && user) {
+      router.push('/admin');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleGoogleLogin = async () => {
-    if (!auth) {
-      toast({
-        variant: "destructive",
-        title: "Configuration Missing",
-        description: "Firebase is not configured. Please add your environment variables.",
-      });
-      return;
-    }
+    if (!auth) return;
 
-    setIsLoading(true);
+    setIsLoggingIn(true);
+    const provider = new GoogleAuthProvider();
+    
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithPopup(auth, provider);
       toast({
         title: "Access Granted",
         description: "Redirecting to management console...",
       });
-      router.push('/admin');
     } catch (error: any) {
       console.error("Login Error:", error);
       toast({
@@ -50,9 +42,17 @@ export default function AdminLoginPage() {
         description: error.message || "Failed to sign in with Google.",
       });
     } finally {
-      setIsLoading(false);
+      setIsLoggingIn(false);
     }
   };
+
+  if (isUserLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <div className="animate-pulse text-primary font-bold">Verifying Session...</div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center p-4 animate-in fade-in slide-in-from-bottom-8 duration-1000 fill-mode-forwards">
@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold font-headline">Admin Control Hub</CardTitle>
+          <CardTitle className="text-2xl font-bold font-headline uppercase tracking-tight">Admin Control Hub</CardTitle>
           <CardDescription>
             Secure access for authorized administrators only.
           </CardDescription>
@@ -71,15 +71,15 @@ export default function AdminLoginPage() {
             <Button 
               type="button" 
               variant="outline"
-              className="w-full h-12 gap-3 border-primary/20 hover:bg-primary/5 transition-all" 
+              className="w-full h-12 gap-3 border-primary/20 hover:bg-primary/5 transition-all group" 
               onClick={handleGoogleLogin}
-              disabled={isLoading}
+              disabled={isLoggingIn}
             >
-              {isLoading ? (
+              {isLoggingIn ? (
                 "Authenticating..."
               ) : (
                 <>
-                  <svg className="h-5 w-5" viewBox="0 0 24 24">
+                  <svg className="h-5 w-5 transition-transform group-hover:scale-110" viewBox="0 0 24 24">
                     <path
                       d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
                       fill="#4285F4"
@@ -93,7 +93,7 @@ export default function AdminLoginPage() {
                       fill="#FBBC05"
                     />
                     <path
-                      d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.66l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
                       fill="#EA4335"
                     />
                   </svg>
@@ -102,13 +102,8 @@ export default function AdminLoginPage() {
               )}
             </Button>
           </div>
-          {!auth && (
-            <p className="mt-4 text-center text-xs text-destructive font-medium">
-              Notice: Firebase credentials not detected. Setup .env variables to enable login.
-            </p>
-          )}
-          <p className="mt-6 text-center text-xs text-muted-foreground">
-            Access is restricted to whitelisted accounts.
+          <p className="mt-6 text-center text-[10px] text-muted-foreground uppercase tracking-widest font-bold">
+            Access restricted to whitelisted accounts
           </p>
         </CardContent>
       </Card>
