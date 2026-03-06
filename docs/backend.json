@@ -1,0 +1,484 @@
+{
+  "entities": {
+    "Plugin": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Plugin",
+      "type": "object",
+      "description": "Represents a Minecraft plugin available on BetterPlugins Hub.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Plugin entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the plugin, e.g., 'BetterSeason'."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly, unique identifier for the plugin (e.g., 'betterseason')."
+        },
+        "shortDescription": {
+          "type": "string",
+          "description": "A concise summary of the plugin, used for plugin cards and overviews."
+        },
+        "fullDescription": {
+          "type": "string",
+          "description": "The comprehensive description of the plugin, potentially including markdown for formatting."
+        },
+        "iconUrl": {
+          "type": "string",
+          "description": "URL to the plugin's icon or featured image.",
+          "format": "uri"
+        },
+        "categoryIds": {
+          "type": "array",
+          "description": "References to Category entities that this plugin belongs to. (Relationship: Category N:N Plugin)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "downloadCount": {
+          "type": "number",
+          "description": "The total number of times any version of this plugin has been downloaded."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the plugin was first added to the platform.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the plugin's information was last updated.",
+          "format": "date-time"
+        },
+        "authorId": {
+          "type": "string",
+          "description": "Reference to the UserProfile entity of the plugin's author. (Relationship: UserProfile 1:N Plugin)"
+        },
+        "screenshotUrls": {
+          "type": "array",
+          "description": "An array of URLs pointing to screenshots illustrating the plugin's features.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "shortDescription",
+        "fullDescription",
+        "iconUrl",
+        "downloadCount",
+        "createdAt",
+        "authorId"
+      ]
+    },
+    "Category": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Category",
+      "type": "object",
+      "description": "Represents a classification for plugins, such as 'Gameplay' or 'Admin'.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Category entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the category, e.g., 'Gameplay', 'Utility'."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly, unique identifier for the category (e.g., 'gameplay')."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of what types of plugins belong to this category."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "description"
+      ]
+    },
+    "PluginVersion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PluginVersion",
+      "type": "object",
+      "description": "Represents a specific version of a Minecraft plugin, compatible with certain Minecraft versions.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PluginVersion entity."
+        },
+        "pluginId": {
+          "type": "string",
+          "description": "Reference to the Plugin entity this version belongs to. (Relationship: Plugin 1:N PluginVersion)"
+        },
+        "versionString": {
+          "type": "string",
+          "description": "The specific version number or identifier for this plugin release, e.g., '1.0.0' or 'beta-2'."
+        },
+        "minecraftVersionIds": {
+          "type": "array",
+          "description": "References to MinecraftVersion entities that this plugin version is compatible with. (Relationship: MinecraftVersion N:N PluginVersion)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "downloadUrl": {
+          "type": "string",
+          "description": "URL to the downloadable JAR file for this plugin version.",
+          "format": "uri"
+        },
+        "changelog": {
+          "type": "string",
+          "description": "Detailed notes on changes, fixes, and new features in this plugin version, potentially in markdown format."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Timestamp when this plugin version was released.",
+          "format": "date-time"
+        },
+        "installationInstructions": {
+          "type": "string",
+          "description": "Specific instructions for installing this version of the plugin, potentially in markdown format."
+        }
+      },
+      "required": [
+        "id",
+        "pluginId",
+        "versionString",
+        "minecraftVersionIds",
+        "downloadUrl",
+        "changelog",
+        "releaseDate",
+        "installationInstructions"
+      ]
+    },
+    "MinecraftVersion": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MinecraftVersion",
+      "type": "object",
+      "description": "Represents a specific version of Minecraft, used to denote plugin compatibility.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MinecraftVersion entity."
+        },
+        "versionString": {
+          "type": "string",
+          "description": "The identifier for the Minecraft version, e.g., '1.19.4' or '1.20.1'."
+        },
+        "releaseDate": {
+          "type": "string",
+          "description": "Timestamp when this Minecraft version was officially released.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "versionString",
+        "releaseDate"
+      ]
+    },
+    "UserProfile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "UserProfile",
+      "type": "object",
+      "description": "Represents a user account on BetterPlugins Hub, managed by an external authentication system.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the UserProfile entity, typically provided by an external authentication system like Firebase."
+        },
+        "username": {
+          "type": "string",
+          "description": "The display name chosen by the user."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, primarily for communication (not for authentication system data storage).",
+          "format": "email"
+        },
+        "avatarUrl": {
+          "type": "string",
+          "description": "URL to the user's profile picture or avatar.",
+          "format": "uri"
+        },
+        "bio": {
+          "type": "string",
+          "description": "A short biographical description provided by the user."
+        },
+        "discordId": {
+          "type": "string",
+          "description": "Optional Discord user ID associated with the user's profile."
+        },
+        "githubId": {
+          "type": "string",
+          "description": "Optional GitHub user ID associated with the user's profile."
+        },
+        "registeredAt": {
+          "type": "string",
+          "description": "Timestamp when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email",
+        "registeredAt"
+      ]
+    },
+    "PluginCommand": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PluginCommand",
+      "type": "object",
+      "description": "Details about a specific command provided by a plugin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PluginCommand entity."
+        },
+        "pluginId": {
+          "type": "string",
+          "description": "Reference to the Plugin entity this command belongs to. (Relationship: Plugin 1:N PluginCommand)"
+        },
+        "command": {
+          "type": "string",
+          "description": "The command string itself, e.g., '/season set <season>'."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what the command does."
+        },
+        "permissionNode": {
+          "type": "string",
+          "description": "The permission node required to execute this command."
+        },
+        "aliases": {
+          "type": "array",
+          "description": "An array of alternative names or aliases for this command.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "pluginId",
+        "command",
+        "description",
+        "permissionNode"
+      ]
+    },
+    "PluginPermission": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PluginPermission",
+      "type": "object",
+      "description": "Details about a specific permission node associated with a plugin.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the PluginPermission entity."
+        },
+        "pluginId": {
+          "type": "string",
+          "description": "Reference to the Plugin entity this permission belongs to. (Relationship: Plugin 1:N PluginPermission)"
+        },
+        "node": {
+          "type": "string",
+          "description": "The permission node string, e.g., 'betterseason.admin'."
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of what this permission grants access to."
+        },
+        "defaultGranted": {
+          "type": "boolean",
+          "description": "Indicates whether this permission is granted by default to all players or specific roles."
+        }
+      },
+      "required": [
+        "id",
+        "pluginId",
+        "node",
+        "description",
+        "defaultGranted"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "UserProfile",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Stores user profile information. Access is restricted to the owner matching the `userId` in the path. This collection provides private user data access, with fields like 'username' and 'avatarUrl' potentially being denormalized into Plugin documents for public display.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user, corresponding to Firebase Authentication UID."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_admin/{userId}",
+        "definition": {
+          "entityName": "RoleAdmin",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Indicates administrative role membership. The existence of a document at this path grants administrative privileges to the user specified by `userId`. Authorization relies on the existence of this document (DBAC).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who possesses the admin role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/roles_plugin_author/{userId}",
+        "definition": {
+          "entityName": "RolePluginAuthor",
+          "schema": {
+            "$ref": "#/backend/entities/UserProfile"
+          },
+          "description": "Indicates a plugin author role membership. The existence of a document at this path grants plugin authoring privileges to the user specified by `userId`. Authorization relies on the existence of this document (DBAC).",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user who possesses the plugin author role."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/categories/{categoryId}",
+        "definition": {
+          "entityName": "Category",
+          "schema": {
+            "$ref": "#/backend/entities/Category"
+          },
+          "description": "Defines categories for plugins. Documents are publicly readable but writable only by users with the 'admin' role.",
+          "params": [
+            {
+              "name": "categoryId",
+              "description": "The unique identifier for a plugin category."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/minecraft_versions/{minecraftVersionId}",
+        "definition": {
+          "entityName": "MinecraftVersion",
+          "schema": {
+            "$ref": "#/backend/entities/MinecraftVersion"
+          },
+          "description": "Lists supported Minecraft versions for plugin compatibility. Documents are publicly readable but writable only by users with the 'admin' role.",
+          "params": [
+            {
+              "name": "minecraftVersionId",
+              "description": "The unique identifier for a Minecraft game version."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/plugins/{pluginId}",
+        "definition": {
+          "entityName": "Plugin",
+          "schema": {
+            "$ref": "#/backend/entities/Plugin"
+          },
+          "description": "Stores information about individual plugins. Documents are publicly readable. Write access (create, update, delete) is restricted to the `authorId` stored within the document, ensuring authorization independence. Includes denormalized 'authorUsername' and 'authorAvatarUrl' for display purposes.",
+          "params": [
+            {
+              "name": "pluginId",
+              "description": "The unique identifier for a plugin."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/plugins/{pluginId}/versions/{versionId}",
+        "definition": {
+          "entityName": "PluginVersion",
+          "schema": {
+            "$ref": "#/backend/entities/PluginVersion"
+          },
+          "description": "Stores specific versions of a plugin. Documents are publicly readable. Write access is restricted to the `pluginAuthorId` stored within the document, which is denormalized from the parent Plugin's author, ensuring authorization independence.",
+          "params": [
+            {
+              "name": "pluginId",
+              "description": "The unique identifier of the parent plugin."
+            },
+            {
+              "name": "versionId",
+              "description": "The unique identifier for a specific version of the plugin."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/plugins/{pluginId}/commands/{commandId}",
+        "definition": {
+          "entityName": "PluginCommand",
+          "schema": {
+            "$ref": "#/backend/entities/PluginCommand"
+          },
+          "description": "Details commands provided by a plugin. Documents are publicly readable. Write access is restricted to the `pluginAuthorId` stored within the document, which is denormalized from the parent Plugin's author, ensuring authorization independence.",
+          "params": [
+            {
+              "name": "pluginId",
+              "description": "The unique identifier of the parent plugin."
+            },
+            {
+              "name": "commandId",
+              "description": "The unique identifier for a plugin command."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/plugins/{pluginId}/permissions/{permissionId}",
+        "definition": {
+          "entityName": "PluginPermission",
+          "schema": {
+            "$ref": "#/backend/entities/PluginPermission"
+          },
+          "description": "Details permission nodes associated with a plugin. Documents are publicly readable. Write access is restricted to the `pluginAuthorId` stored within the document, which is denormalized from the parent Plugin's author, ensuring authorization independence.",
+          "params": [
+            {
+              "name": "pluginId",
+              "description": "The unique identifier of the parent plugin."
+            },
+            {
+              "name": "permissionId",
+              "description": "The unique identifier for a plugin permission."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure for BetterPlugins Hub is designed with a strong emphasis on Authorization Independence and Query-Aware Security (QAPs), ensuring robust security rules and efficient data access. \n\n**Authorization Independence via Denormalization:**\nTo eliminate the need for `get()` calls in security rules, which can complicate atomic operations and debugging, authorization context is denormalized where necessary:\n1.  **Plugins (`/plugins/{pluginId}`):** Each `Plugin` document directly contains its `authorId`. This allows a simple rule `request.auth.uid == resource.data.authorId` for write operations on plugins without needing to fetch a parent `UserProfile` document.\n2.  **Plugin Subcollections (Versions, Commands, Permissions):** For subcollections like `PluginVersion` (`/plugins/{pluginId}/versions/{versionId}`), `PluginCommand` (`/plugins/{pluginId}/commands/{commandId}`), and `PluginPermission` (`/plugins/{pluginId}/permissions/{permissionId}`), each document includes a denormalized `pluginAuthorId` field. This `pluginAuthorId` is a copy of the parent `Plugin`'s `authorId`. This critical denormalization allows security rules for these subcollections to check ownership directly against `request.auth.uid` and `resource.data.pluginAuthorId`, completely avoiding `get()` calls to the parent `Plugin` document. This ensures that creating, updating, or deleting these subcollection documents can be done atomically and securely.\n\n**Query-Aware Security (QAPs):**\nQAPs are achieved primarily through structural segregation and explicit ownership:\n1.  **Public Collections (`/plugins`, `/categories`, `/minecraft_versions`):** These top-level collections are designed for public read access. Because all documents within them share the same security posture (publicly readable), `list` queries on these collections are inherently secure, as no filtering is required at the rule level. Any authenticated user (or anonymous user) can read these documents without restriction.\n2.  **User-Owned Data (`/users/{userId}`):** User profiles are structured using path-based ownership, where the `userId` in the path matches `request.auth.uid`. This allows for direct, secure access to a user's own profile without rule-level filtering.\n3.  **Role-Based Access (`/roles_admin/{userId}`, `/roles_plugin_author/{userId}`):** Global roles are managed via dedicated top-level collections. Authorization checks (`exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid))`) are explicit and efficient, supporting QAPs for operations requiring elevated privileges (e.g., managing categories).\n\n**Structural Segregation and Access Modeling:**\n*   **Public vs. Private:** Publicly accessible data (plugins, categories, Minecraft versions, and all their associated versions, commands, permissions) is separated from private user data (`UserProfile`).\n*   **User Profiles (`/users/{userId}`):** Each user's profile is stored under their UID, providing clear, private ownership.\n*   **Hierarchical Paths for Owned Data:** Plugins are stored at `/plugins/{pluginId}` with an `authorId` field, linking them to their owner. Related entities (versions, commands, permissions) are nested as subcollections under their respective `pluginId`, maintaining a clear hierarchy of ownership and context.\n*   **Admin Data:** Collections like `/categories` and `/minecraft_versions` are public for reading but restricted to `admin` roles for writing, which is enforced via the `/roles_admin/{userId}` collection.\n\nThis architecture minimizes rule complexity, enhances debuggability, and scales efficiently for a public-facing platform with distinct user roles."
+  }
+}

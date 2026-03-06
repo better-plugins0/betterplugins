@@ -1,0 +1,165 @@
+/**
+ * BetterPlugins Hub Security Rules
+ *
+ * PHILOSOPHY:
+ * This ruleset implements a robust, multi-tier authorization model for a Minecraft plugin marketplace.
+ * It prioritizes "Authorization Independence" by utilizing denormalized fields (like authorId) 
+ * to ensure that security checks are performant and do not require expensive document lookups (get() calls).
+ * 
+ * DATA STRUCTURE:
+ * - /users/{userId}: Private user profiles, restricted to the account owner.
+ * - /roles_admin/{userId} & /roles_plugin_author/{userId}: Role-marker collections used for 
+ *   Database-Based Access Control (DBAC) to grant elevated privileges.
+ * - /plugins/{pluginId}: Publicly readable plugin metadata. Writes are restricted to the 
+ *   verified author identified by the internal `authorId` field.
+ * - /plugins/{pluginId}/[versions|commands|permissions]: Nested subcollections that inherit 
+ *   ownership logic via a denormalized `pluginAuthorId` field.
+ * - /categories & /minecraft_versions: Publicly readable configuration data, writable only by admins.
+ *
+ * KEY SECURITY DECISIONS:
+ * - Prototyping Mode: Schema validation is omitted for general content to allow rapid iteration, 
+ *   but relational integrity (ownership links) is strictly enforced.
+ * - Denormalization for Authorization: Ownership fields (authorId/pluginAuthorId) are required 
+ *   on documents to allow local authorization without parent-document lookups.
+ * - Immutable Identity: Critical fields that link documents to users or parents are made 
+ *   immutable after creation to prevent unauthorized transfer of ownership.
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user's UID matches the provided userId. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the user exists in the admin roles collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** @description Checks if the user exists in the plugin author roles collection. */
+    function isPluginAuthor() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_plugin_author/$(request.auth.uid));
+    }
+
+    /** @description Helper for destructive/update operations on user-owned resource. */
+    function isExistingOwner(ownerId) {
+      return isSignedIn() && resource != null && resource.data[ownerId] == request.auth.uid;
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Rules for User Profiles. Users can only manage their own profile.
+     * @path /users/{userId}
+     * @allow (create) Authenticated user with matching UID.
+     * @deny (list) Any request not matching the user's specific UID.
+     * @principle Path-based ownership for private user data.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isOwner(userId);
+    }
+
+    /**
+     * @description Admin role assignment. Read-only for the user, writable only by system/admins.
+     * @path /roles_admin/{userId}
+     */
+    match /roles_admin/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false; // Managed by Admin/Service Account
+    }
+
+    /**
+     * @description Plugin Author role assignment.
+     * @path /roles_plugin_author/{userId}
+     */
+    match /roles_plugin_author/{userId} {
+      allow get: if isOwner(userId) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false; // Managed by Admin/Service Account
+    }
+
+    /**
+     * @description Categories for plugin classification. Publicly readable, admin writable.
+     * @path /categories/{categoryId}
+     * @allow (get) Any user.
+     * @deny (create) Non-admin user.
+     * @principle Role-based write access for global configuration data.
+     */
+    match /categories/{categoryId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Minecraft game versions. Publicly readable, admin writable.
+     * @path /minecraft_versions/{minecraftVersionId}
+     */
+    match /minecraft_versions/{minecraftVersionId} {
+      allow get, list: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Plugin metadata. Publicly readable. Writable by the verified author.
+     * @path /plugins/{pluginId}
+     * @allow (update) Author of the plugin.
+     * @deny (create) User without 'plugin_author' role.
+     * @principle Owner-based writes with relational integrity checks.
+     */
+    match /plugins/{pluginId} {
+      allow get, list: if true;
+      allow create: if isPluginAuthor() && request.resource.data.authorId == request.auth.uid;
+      allow update: if isExistingOwner('authorId') && request.resource.data.authorId == resource.data.authorId;
+      allow delete: if isExistingOwner('authorId') || isAdmin();
+    }
+
+    /**
+     * @description Plugin versions. Publicly readable. Writable by the plugin author.
+     * @path /plugins/{pluginId}/versions/{versionId}
+     * @principle Denormalization of pluginAuthorId prevents parent document lookups.
+     */
+    match /plugins/{pluginId}/versions/{versionId} {
+      allow get, list: if true;
+      allow create: if isPluginAuthor() && request.resource.data.pluginAuthorId == request.auth.uid;
+      allow update: if isExistingOwner('pluginAuthorId') && request.resource.data.pluginAuthorId == resource.data.pluginAuthorId;
+      allow delete: if isExistingOwner('pluginAuthorId') || isAdmin();
+    }
+
+    /**
+     * @description Plugin commands. Publicly readable. Writable by the plugin author.
+     * @path /plugins/{pluginId}/commands/{commandId}
+     */
+    match /plugins/{pluginId}/commands/{commandId} {
+      allow get, list: if true;
+      allow create: if isPluginAuthor() && request.resource.data.pluginAuthorId == request.auth.uid;
+      allow update: if isExistingOwner('pluginAuthorId') && request.resource.data.pluginAuthorId == resource.data.pluginAuthorId;
+      allow delete: if isExistingOwner('pluginAuthorId') || isAdmin();
+    }
+
+    /**
+     * @description Plugin permissions. Publicly readable. Writable by the plugin author.
+     * @path /plugins/{pluginId}/permissions/{permissionId}
+     */
+    match /plugins/{pluginId}/permissions/{permissionId} {
+      allow get, list: if true;
+      allow create: if isPluginAuthor() && request.resource.data.pluginAuthorId == request.auth.uid;
+      allow update: if isExistingOwner('pluginAuthorId') && request.resource.data.pluginAuthorId == resource.data.pluginAuthorId;
+      allow delete: if isExistingOwner('pluginAuthorId') || isAdmin();
+    }
+  }
+}
